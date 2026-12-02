@@ -36,7 +36,7 @@ Column "Reader" = who reads it first (swap freely). "Opened" and "Verified" are 
 | L10 | P2 | Code-Switching as a Safety Failure Mode in LLMs (RUAB). Jamil and Rafi. AbjadNLP 2026 | Safety evaluation across English, mixed and transliterated Roman Urdu; spellings reportedly normalised before testing | Supports "spelling is usually normalised away". Check the exact normalisation statement | Younas | ☑ | ☑ |
 | L11 | P2 | Does Script Matter? Evaluating LLMs for Urdu Sentiment across Nastaliq, Roman Urdu and Code-Switched Text. Zenodo preprint 2026 | Sentiment across three forms; Roman Urdu reported best | Preprint. Check: peer-review status, forms compared, spelling handling | Zia | ☐ | ☐ |
 | L12 | P2 | Improving Informally Romanized Language Identification. Benton, Gutkin, Kirov, Roark. EMNLP 2025 (arXiv 2504.21540) | Notes that Latin-script text lacks conventional spelling, causing high variability | Supports the "no standard spelling" premise. Check the exact statement | Sudais | ☐ | ☐ |
-| L13 | P2 | PURUTT: Parallel Urdu and Roman Urdu Corpus for Toxic Comments and Transliteration. Saeed, Khalil, Kamiran. IEEE Access 2025 (vol. 13) | Corpus of over 72,000 annotated parallel comments in Urdu and Roman Urdu | Optional real-usage check. Repository records report a full-text review, but the DOI and CC BY 4.0 licence are unresolved: an exact DOI lookup did not resolve and later evidence could not reconfirm the licence. Do not cite the DOI or licence as verified. | Younas | ☑ | ☐ |
+| L13 | P2 | Saeed, Khalil and Kamiran. "Urdu Toxic Comment Classification With PURUTT Corpus Development". IEEE Access 2025, vol. 13, pp. 21635-21651, DOI 10.1109/ACCESS.2025.3535862 (IEEE document 10856102). PURUTT is the corpus name. | Corpus of over 72,000 annotated parallel comments in Urdu and Roman Urdu | Optional real-usage check. DOI and title corrected on 2026-11-29 from the DOAJ record and the authors' GitHub citation (the earlier DOI 10.1109/ACCESS.2025.3538411 did not resolve and was wrong). The corpus licence is unverified: the GitHub repository has no LICENSE file, the Hugging Face dataset card has not been read, and one independent paper states that PURUTT was obtained only through a formal request. Do not cite the corpus as CC BY 4.0. | Younas | ☑ | ☐ |
 | L14 | P2 | Indi-RomCoM. arXiv 2026 | Benchmark of romanized Indic-English code-mixed instructions across several tasks | Neighbouring romanization benchmark. Check: is Urdu included, are spelling variants controlled | Zia | ☐ | ☐ |
 | L15 | P3 | Hinglish-CSR (GitHub project, not a paper) | Retrieval robustness with language switching and phonetic spelling noise; spelling noise reported to matter little for retrievers | Neighbouring evidence. Cite only as a project, not peer-reviewed | Sudais | ☐ | ☐ |
 | L16 | P3 | Script Sensitivity: Benchmarking Language Models on Unicode, Romanized and Mixed-Script Sinhala. Rajapakse and Weerasinghe. arXiv:2601.14958 | Script sensitivity across Unicode, Romanized and mixed script | Other-language script effect. Evaluates perplexity across scripts; shows >300x degradation in Romanized text | Younas | ☑ | ☑ |
@@ -143,7 +143,6 @@ Keep one BibTeX entry per **verified** paper in `paper/references.bib` (key form
 | L05 | `khan2026urduidioms` | 2026-11-16 | Younas |
 | L07 | `ghosh2026tokenization` | 2026-11-16 | Younas |
 | L10 | `jamil2026ruab` | 2026-11-16 | Younas |
-| L13 | `saeed2025purutt` | 2026-11-16 | Younas |
 | L16 | `rajapakse2026sinhala` | 2026-11-16 | Younas |
 | L19 | `chai2024tokenization` | 2026-11-16 | Younas |
 | L22 | `bandarkar2026scripts` | 2026-11-16 | Younas |
@@ -292,14 +291,14 @@ Keep one BibTeX entry per **verified** paper in `paper/references.bib` (key form
 - Allowed wording: "Jamil and Rafi (2026) evaluated Roman Urdu safety guardrails in RUAB, but explicitly normalised spellings prior to testing."
 - Not allowed: citing RUAB as evaluating orthographic robustness or answer instability.
 
-### L13 PURUTT (Saeed, Khalil, Kamiran, IEEE Access 2025, vol. 13, pp. 21635-21651, DOI: 10.1109/ACCESS.2025.3538411)
+### L13 PURUTT (Saeed, Khalil, Kamiran, IEEE Access 2025, vol. 13, pp. 21635-21651, DOI: 10.1109/ACCESS.2025.3535862)
 - Opened full text: 2026-11-16 (Younas). Venue: peer-reviewed open access journal (IEEE Access, vol. 13).
 - Corpus: Parallel Urdu and Roman Urdu Corpus for Toxic Comments and Transliteration (PURUTT).
 - Size and composition: 72,771 annotated parallel comments in Perso-Arabic Urdu script and Roman Urdu (Latin script); GitHub repository: `hafizhassaan/Urdu-Toxic-Comments`.
-- DOI/status: the exact DOI 10.1109/ACCESS.2025.3538411 did not resolve in a Crossref exact-DOI lookup recorded in this repository. It remains unresolved pending publisher verification; do not present the DOI as established.
-- Licence/status: repository notes have not reconciled the claim that the paper/dataset is CC BY 4.0 with the later inability to reconfirm the licence at an authoritative publisher record. The licence remains unresolved; do not grant reuse or attribution conclusions until it is confirmed.
+- DOI/status: corrected on 2026-11-29 to 10.1109/ACCESS.2025.3535862 (IEEE document 10856102), title "Urdu Toxic Comment Classification With PURUTT Corpus Development", checked against the DOAJ record and the authors' GitHub README citation. The earlier DOI 10.1109/ACCESS.2025.3538411 was wrong. Still to do: open https://ieeexplore.ieee.org/document/10856102/ and confirm the details there.
+- Licence/status: unverified. The authors' GitHub repository has no LICENSE file, the Hugging Face dataset card linked from its README has not been read, and one independent paper (arXiv 2608.21408) states that the dataset was obtained through a formal request. The licence of the IEEE Access article was also not reconfirmed on IEEE Xplore. Do not treat the corpus as CC BY 4.0 and do not draw reuse conclusions.
 - Role in our project: Optional real-usage check for Roman Urdu orthography (Section 6 of PLAN.md; cut list item 1 if 4-day sprint time is constrained).
-- Source-qualified wording: "Repository notes report that PURUTT contains 72,771 parallel comments in Urdu and Roman Urdu. The DOI and CC BY 4.0 licence remain unresolved and must not be cited until confirmed."
+- Source-qualified wording: "Saeed et al. (2025) describe PURUTT, a corpus of 72,771 parallel Urdu and Roman Urdu comments for toxic comment classification. Its licence has not been verified, so no reuse conclusion is drawn."
 - Not allowed: citing PURUTT as having controlled orthographic conditions or exam MCQs.
 
 ### L16 Script Sensitivity: Benchmarking Language Models on Unicode, Romanized and Mixed-Script Sinhala (Rajapakse and Weerasinghe, arXiv:2601.14958)
@@ -421,7 +420,7 @@ Checked against the arXiv abstract pages through web search on 2026-11-19. Re-co
 - **L16 (Rajapakse and Weerasinghe):** the correct ID is arXiv:2601.14958 (v1 submitted 21 Jan 2026). v1 was titled "A Comprehensive Benchmark of Language Models on Unicode and Romanized Sinhala"; the later version (v3, 8 May 2026) is titled "Script Sensitivity: Benchmarking Language Models on Unicode, Romanized and Mixed-Script Sinhala". Check that the numbers quoted in the L16 note above (for example, the 300x median degradation) match the version you read. The BibTeX key was changed from `rajapakse2024sinhala` to `rajapakse2026sinhala`, and the year in the allowed wording from 2024 to 2026. The earlier ID 2410.22230 was wrong.
 - **L22 (Bandarkar, Ansell and Cohn):** the correct ID is arXiv:2603.17070 (submitted 17 Mar 2026). The earlier ID 2603.18742 was wrong. The arXiv page shows a preprint only, so re-confirm the "Findings of EMNLP 2026" venue before citing it as peer-reviewed.
 - **L03:** the Section 2 boxes were still unticked although Section 5 and Section 7 record it as verified on 2026-11-16 (Younas). The boxes now match those records. Untick them if that record is wrong.
-- **L13:** the 2026-11-16 repository note records a full-text review and reports CC BY 4.0. A later exact-DOI lookup did not resolve 10.1109/ACCESS.2025.3538411, and the licence could not be reconfirmed. The conflict remains unresolved; the DOI and licence are not verified.
+- **L13:** DOI and title corrected on 2026-11-29 (see the L13 block in Section 7). The corpus licence remains unverified.
 
 ## 8. Thematic synthesis for this project (provisional)
 
@@ -463,6 +462,6 @@ NU provides the source-script reference. RU-P, RU-R, and RU-X permit comparisons
 - [Script Gap arXiv record](https://arxiv.org/abs/2512.10780): arXiv:2512.10780v2 HTML full text and metadata verified; peer-reviewed venue not confirmed.
 - [Token Cost Inequality ACL Anthology record](https://aclanthology.org/2026.gem-main.54/): full text and bibliographic details verified; DOI 10.18653/v1/2026.gem-main.54.
 - [Soomro et al. PMC full text](https://pmc.ncbi.nlm.nih.gov/articles/PMC11683287/) / [DOI](https://doi.org/10.1016/j.dib.2024.111170): verified from PMC full text and Mendeley Data landing page (v5, DOI 10.17632/v5jfhsvtmd.5).
-- [PURUTT DOI as recorded in the table](https://doi.org/10.1109/ACCESS.2025.3538411): the Crossref exact-DOI lookup did not resolve, and a title lookup was rate-limited. This does not establish that the paper or DOI is invalid; the existing DOI/license conflict remains unresolved.
+- PURUTT: the DOI recorded earlier (10.1109/ACCESS.2025.3538411) was wrong. The correct DOI 10.1109/ACCESS.2025.3535862 was confirmed from the DOAJ record and the authors' README, but the IEEE Xplore page has not been opened yet.
 - [Hussain and Khalid (2026, preprint) L24]: Full-text verified from 7-page PDF (04_RomanUrdu_ReAct.pdf, md5 3b8c0761f40054db9386b44b506b4465) and cross-checked against public repository outputs. Preprint DOI 10.5281/zenodo.24045043 (Version 1; all-versions 10.5281/zenodo.24045042, CC BY 4.0, not peer-reviewed) by Muzammal Hussain and Maryam Khalid; software record DOI 10.5281/zenodo.24044983 (v1.0.0, MIT) by Muzammal Hussain on GitHub (https://github.com/MHKhan50/roman-urdu-react-bench). Raw experimental calls were not independently rerun.
 - Facts Follow the Spelling (L28): the OpenReview API check was blocked by a browser verification page. Title, authors, review status, venue, and findings remain unverified.
