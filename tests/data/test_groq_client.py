@@ -105,6 +105,34 @@ class GroqClientTests(unittest.TestCase):
 
     @patch.dict(os.environ, {"GROQ_API_KEY": "fake-test-key"})
     @patch("src.data.groq_client.urlopen")
+    def test_forbidden_error_includes_provider_diagnostic(self, mock_urlopen):
+        error_body = json.dumps({
+            "error": {
+                "message": "Model access is not permitted for this account."
+            }
+        }).encode("utf-8")
+        mock_urlopen.side_effect = HTTPError(
+            "https://api.groq.com",
+            403,
+            "Forbidden",
+            {},
+            BytesIO(error_body),
+        )
+
+        client = GroqDraftClient()
+
+        with self.assertRaises(DraftConfigurationError) as context:
+            client.complete("prompt", "openai/gpt-oss-120b")
+
+        self.assertIn("HTTP 403", str(context.exception))
+        self.assertIn(
+            "Model access is not permitted for this account.",
+            str(context.exception),
+        )
+        self.assertNotIn("fake-test-key", str(context.exception))
+
+    @patch.dict(os.environ, {"GROQ_API_KEY": "fake-test-key"})
+    @patch("src.data.groq_client.urlopen")
     def test_invalid_response_is_rejected(self, mock_urlopen):
         mock_urlopen.return_value = FakeResponse({
             "unexpected": "structure"

@@ -3,6 +3,7 @@
 
 import json
 import os
+import re
 from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
 
@@ -12,11 +13,13 @@ from src.data.draft_rup import DraftClientError, DraftConfigurationError
 GROQ_CHAT_COMPLETIONS_URL = (
     "https://api.groq.com/openai/v1/chat/completions"
 )
+
 SYSTEM_MESSAGE = (
     "Return only a valid JSON object with exactly two keys: "
     '"question" and "options". Follow the user transliteration '
     "instructions exactly. Do not add explanations or Markdown."
 )
+
 
 class GroqDraftClient:
     """Minimal Groq chat-completions client for RU-P drafting."""
@@ -27,7 +30,9 @@ class GroqDraftClient:
         timeout_s: float = 60.0,
     ) -> None:
         if not api_key_env or not api_key_env.strip():
-            raise DraftConfigurationError("API key environment name is empty.")
+            raise DraftConfigurationError(
+                "API key environment name is empty."
+            )
 
         if timeout_s <= 0:
             raise DraftConfigurationError("Timeout must be positive.")
@@ -39,10 +44,14 @@ class GroqDraftClient:
         """Send one chat-completion request and return its text content."""
 
         if not isinstance(prompt, str) or not prompt.strip():
-            raise DraftConfigurationError("Prompt must be non-empty text.")
+            raise DraftConfigurationError(
+                "Prompt must be non-empty text."
+            )
 
         if not isinstance(model_string, str) or not model_string.strip():
-            raise DraftConfigurationError("Model string must be non-empty.")
+            raise DraftConfigurationError(
+                "Model string must be non-empty."
+            )
 
         api_key = os.environ.get(self.api_key_env)
         if not api_key:
@@ -69,6 +78,7 @@ class GroqDraftClient:
             headers={
                 "Authorization": f"Bearer {api_key}",
                 "Content-Type": "application/json",
+                "User-Agent": "roman-urdu-research/1.0",
             },
             method="POST",
         )
@@ -81,13 +91,77 @@ class GroqDraftClient:
 
         except HTTPError as exc:
             if exc.code == 429 or exc.code >= 500:
-                raise DraftClientError(
-                    f"Temporary Groq HTTP error: {exc.code}"
-                ) from None
+                try:
+                    raise DraftClientError(
+                        f"Temporary Groq HTTP error: {exc.code}"
+                    ) from None
+                finally:
+                    exc.close()
 
-            raise DraftConfigurationError(
-                f"Groq rejected the request with HTTP {exc.code}."
-            ) from None
+            detail = ""
+            try:
+                error_body = exc.read().decode(
+                    "utf-8", errors="replace"
+                ).strip()
+
+                if error_body:
+                    try:
+                        error_payload = json.loads(error_body)
+
+                        if isinstance(error_payload, dict):
+                            error_object = error_payload.get(
+                                "error", error_payload
+                            )
+
+                            if isinstance(error_object, dict):
+                                parts = []
+                                for field in ("message", "type", "code"):
+                                    value = error_object.get(field)
+                                    if (
+                                        isinstance(value, str)
+                                        and value.strip()
+                                    ):
+                                        parts.append(
+                                            f"{field}: "
+                                            f"{' '.join(value.split())}"
+                                        )
+                                detail = " | ".join(parts)
+
+                            elif isinstance(error_object, str):
+                                detail = error_object
+
+                            if not detail:
+                                detail = json.dumps(error_payload)[:500]
+                        else:
+                            detail = str(error_payload)[:500]
+
+                    except json.JSONDecodeError:
+                        detail = " ".join(error_body.split())[:500]
+
+                    detail = re.sub(
+                        r"gsk_[A-Za-z0-9_-]+",
+                        "[REDACTED_API_KEY]",
+                        detail,
+                    )
+                    detail = re.sub(
+                        r"Bearer\s+\S+",
+                        "Bearer [REDACTED]",
+                        detail,
+                        flags=re.IGNORECASE,
+                    )
+
+                    if detail:
+                        detail = f" Details: {detail}"
+
+            except (OSError, UnicodeDecodeError):
+                pass
+
+            try:
+                raise DraftConfigurationError(
+                    f"Groq rejected the request with HTTP {exc.code}.{detail}"
+                ) from None
+            finally:
+                exc.close()
 
         except (URLError, TimeoutError, OSError):
             raise DraftClientError(

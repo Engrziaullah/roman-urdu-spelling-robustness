@@ -28,14 +28,18 @@ BACKOFF_INITIAL_S = 1.0
 
 DRAFT_INSTRUCTIONS = (
     "Transliterate the Urdu question and every option into Roman Urdu only. "
-    "Do not translate, correct, summarise, or reword. Preserve digits, option "
-    "labels, formulas, units, URLs, Latin-script words, and all other protected "
-    "tokens unchanged. Use the provided lexicon for listed words. Follow only "
-    "team-approved RU-P conventions. Return JSON only with exactly the keys "
+    "Do not translate, correct, summarise, or reword. "
+    "Preserve exact whitespace-separated word boundaries: each source token "
+    "must correspond to exactly one output token in the same position. "
+    "Never merge two source tokens into one or split one source token into "
+    "multiple tokens. Preserve the original number of whitespace-separated "
+    "tokens in the question and in every option. "
+    "Preserve digits, option labels, formulas, units, URLs, Latin-script "
+    "words, and all other protected tokens unchanged. "
+    "Use the provided lexicon for listed words. Follow only team-approved "
+    "RU-P conventions. Return JSON only with exactly the keys "
     "question and options."
 )
-
-
 class DraftConfigurationError(ValueError):
     """The helper model configuration is unresolved or unsafe for drafting."""
 
@@ -299,6 +303,7 @@ def draft_items(
     output_path: Path | None = None,
     prompt_record_path: Path | None = None,
     protected_tokens_by_item: Mapping[str, Sequence[str]] | None = None,
+    start: int = 0,
     pilot: int | None = None,
     max_attempts: int = MAX_ATTEMPTS,
     backoff_initial_s: float = BACKOFF_INITIAL_S,
@@ -307,9 +312,16 @@ def draft_items(
     """Draft RU-P rows, caching raw responses and retaining every failed item."""
     helper = validate_helper_config(model_config)
     selected = list(items)
+
+    if start < 0:
+        raise ValueError("start must be zero or greater")
+
+    if pilot is not None and pilot < 1:
+        raise ValueError("pilot must be a positive item count")
+
+    selected = selected[start:]
+
     if pilot is not None:
-        if pilot < 1:
-            raise ValueError("pilot must be a positive item count")
         selected = selected[:pilot]
     cache = _load_cache(cache_path)
     protected_by_item = protected_tokens_by_item or {}
@@ -433,19 +445,29 @@ def main(client: DraftClient | None = None) -> None:
     )
     parser.add_argument("--cache", type=Path, default=DEFAULT_CACHE)
     parser.add_argument("--failures", type=Path, default=DEFAULT_FAILURES)
+    parser.add_argument("--start", type=int, default=0)
     parser.add_argument("--pilot", type=int, default=None)
     args = parser.parse_args()
 
     model_config = load_model_config(args.config)
     try:
-        validate_helper_config(model_config)
+        helper = validate_helper_config(model_config)
     except DraftConfigurationError as exc:
         parser.error(str(exc))
+
     if client is None:
-        raise SystemExit(
-            "No provider integration is included. Supply an approved DraftClient "
-            "to main() or draft_items(); no network request was made."
-        )
+        if helper["provider"].lower() != "groq":
+            parser.error(
+                f"Unsupported helper provider: {helper['provider']}"
+            )
+
+        helper_settings = model_config["helper"]
+        api_key_env = helper_settings.get("api_key_env", "GROQ_API_KEY")
+        if not isinstance(api_key_env, str) or not api_key_env.strip():
+            parser.error("helper.api_key_env must be a non-empty string")
+
+        from src.data.groq_client import GroqDraftClient
+        client = GroqDraftClient(api_key_env=api_key_env.strip())
     rows = _read_jsonl(args.input_path)
     lexicon = load_lexicon(args.lexicon)
     result = draft_items(
@@ -457,13 +479,12 @@ def main(client: DraftClient | None = None) -> None:
         failures_path=args.failures,
         output_path=args.out,
         prompt_record_path=args.prompt_record,
+        start=args.start,
         pilot=args.pilot,
     )
     print(
         f"Items drafted: {len(result.rows)}; flagged: {result.flagged_items}; "
         f"cache hits: {result.cache_hits}; failures: {result.failures}"
     )
-
-
 if __name__ == "__main__":
     main()

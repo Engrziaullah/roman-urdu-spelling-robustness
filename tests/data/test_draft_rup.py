@@ -237,6 +237,37 @@ class DraftRupTests(unittest.TestCase):
             self.assertEqual(result.failures, 1)
             failure = json.loads((root / "failures.jsonl").read_text(encoding="utf-8"))
             self.assertIsNone(failure["raw_output"])
+    def test_start_and_pilot_select_requested_batch(self):
+        items = [
+            toy_item("toy-1"),
+            toy_item("toy-2"),
+            toy_item("toy-3"),
+        ]
+        response = json.dumps({
+            "question": "TOY 123",
+            "options": ["TOY_ONE", "TOY_TWO"],
+        })
+
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            client = FakeClient([response])
+
+            result = draft_items(
+                items,
+                client,
+                toy_config(),
+                {},
+                cache_path=root / "cache.jsonl",
+                failures_path=root / "failures.jsonl",
+                start=1,
+                pilot=1,
+            )
+
+        self.assertEqual(
+            [row["item_id"] for row in result.rows],
+            ["toy-2"],
+        )
+        self.assertEqual(len(client.calls), 1)
 
 
 if __name__ == "__main__":
