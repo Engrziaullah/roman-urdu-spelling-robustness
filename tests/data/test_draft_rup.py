@@ -63,12 +63,15 @@ class FakeClient:
 
 
 class DraftRupTests(unittest.TestCase):
-    def test_repository_lexicon_is_header_only(self):
+    def test_repository_lexicon_loads_and_contains_entries(self):
         lexicon_path = (
             Path(__file__).resolve().parents[2]
             / "src" / "data" / "rules" / "ru_p_lexicon.csv"
         )
-        self.assertEqual(load_lexicon(lexicon_path), {})
+        lexicon = load_lexicon(lexicon_path)
+        self.assertGreater(len(lexicon), 0)
+        self.assertIn("میں", lexicon)
+        self.assertEqual(lexicon["نہیں"], "nahin")
 
     def test_refuses_unresolved_or_evaluated_helper(self):
         client = FakeClient(['{"question":"toy","options":["a","b"]}'])
